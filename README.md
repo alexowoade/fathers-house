@@ -104,7 +104,7 @@ Actions: `get_state` (read, no rankings), `run_division` (write),
 confirmation dialog, refused unless envy-free).
 
 Network URL: `https://alexowoade.github.io/fathers-house/fathers_house`
-Sibling network URLs once deployed: `https://fathers-adaeze.pages.dev/adaeze`,
+Sibling network URLs, live: `https://fathers-adaeze.pages.dev/adaeze`,
 `https://fathers-tunde.pages.dev/tunde`, `https://fathers-blessing.pages.dev/blessing`
 
 ## Hosting
