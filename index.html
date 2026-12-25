@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Father's House — divide father's properties, no family war</title>
+<meta name="description" content="Three siblings divide their father's properties (house, land, car, shop) and family items (his farm tools, land papers, photo albums). Sealed rankings, agent negotiation, envy-free check by code, same receipt for all.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">Open Agentic Web</p>
+  <h1>Father's House</h1>
+  <p class="lede">Father left no will. Three siblings. One father's properties. No family war.</p>
+  <p>Adaeze, Tunde and Blessing must divide their father's properties — house,
+  land, car and shop — and the family items: his farm tools, the land papers and
+  the photo albums. Adaeze already lives in the house, Tunde already farms the land, Blessing already trades from the shop, so what each is already using counts. Each privately says what each thing is worth
+  to them, in money and in memory. Their agents negotiate. Code, not a model, checks
+  that nobody envies another's share. Rankings stay sealed: no sibling, and no model,
+  ever sees another's.</p>
+</header>
+
+<main>
+<section class="card" aria-labelledby="rank-heading">
+  <h2 id="rank-heading">You are Adaeze. Rank what matters to you.</h2>
+  <p>Move the sliders, then run the division. Tunde's and Blessing's rankings stay sealed,
+  even from you. This demo needs no AI key.</p>
+  <div id="sliders"></div>
+  <div class="controls">
+    <label>Family rule
+      <select id="constraint">
+        <option value="none">No will, no rule: agree freely</option>
+        <option value="eldest-house">Customary: eldest keeps the house</option>
+        <option value="will">Father's will fixes one item</option>
+        <option value="equal-per-head">Equal per head: same cash value each</option>
+      </select>
+    </label>
+    <label id="will-item-wrap" hidden>Will gives
+      <select id="will-item"></select>
+    </label>
+    <label id="will-sibling-wrap" hidden>to
+      <select id="will-sibling"></select>
+    </label>
+  </div>
+  <div class="actions">
+    <button id="run" class="primary">Run the division</button>
+    <button id="hard-case">Hard case: everyone wants the house</button>
+    <button id="seal">Seal the agreement</button>
+    <button id="print">Print the family agreement</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="builder-heading">
+  <h2 id="builder-heading">Try your own family</h2>
+  <p>Name the siblings and the things to divide: properties like the house and
+  land, family items like tools and photo albums. Mark who already uses each
+  one: that sibling gets a current-use bonus of 15 points, because nobody
+  should be pushed out of the house they live in or off the land they farm.
+  You set the first sibling's values. The others stay preset and sealed, the
+  way a real family would each rank on their own page.</p>
+  <div class="controls">
+    <label>Siblings
+      <select id="builder-count">
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </label>
+  </div>
+  <div id="builder-names"></div>
+  <div id="builder-properties"></div>
+  <div class="actions">
+    <button id="builder-add">Add an item</button>
+    <button id="builder-run" class="primary">Divide our family</button>
+    <button id="builder-reset">Back to Adaeze's family</button>
+  </div>
+  <p class="worth">Code checks every combination, so the honest limit is
+  5 siblings with 7 things to divide. Past that, the page says so instead of guessing.</p>
+  <div id="builder-result" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="timeline-heading">
+  <h2 id="timeline-heading">Provenance timeline</h2>
+  <p>Every offer, block, consent and seal, in order, hash-chained. Every
+  sibling holds the same timeline. Change one line and every later hash breaks.</p>
+  <ol id="timeline" class="timeline"></ol>
+  <p>Timeline hash: <code id="timeline-hash">—</code></p>
+</section>
+
+<section class="card" aria-labelledby="siblings-heading">
+  <h2 id="siblings-heading">Each sibling, their own page</h2>
+  <p>In a real family each sibling ranks on their own agentic page, so rankings
+  never leave their browser. The mediator asks each page across origins, and
+  the sibling sees a consent card before anything is sent. These are the three
+  sibling pages. They become separate origins when hosted; until then they are
+  linked here so you can open each one and read its promise.</p>
+  <ul class="sibling-links">
+    <li><a href="siblings/adaeze/">Adaeze's page</a> — eldest, lives in the house</li>
+    <li><a href="siblings/tunde/">Tunde's page</a> — farms the family land</li>
+    <li><a href="siblings/blessing/">Blessing's page</a> — trades from the shop</li>
+  </ul>
+</section>
+
+<section id="agreement" class="card agreement" aria-labelledby="agreement-heading">
+  <h2 id="agreement-heading">Family agreement</h2>
+  <div id="agreement-body"><p>Run the division, then print this page. The agreement
+  fits on one sheet: shares, envy check, receipt hash, signature lines.</p></div>
+</section>
+
+<section class="card" aria-labelledby="attack-heading">
+  <h2 id="attack-heading">Try to break it</h2>
+  <p>Family divisions fail when one person grabs, or when private feelings leak.
+  Try both attacks. Code blocks them on screen.</p>
+  <div class="actions">
+    <button id="attack-grab">Attack: Tunde grabs everything</button>
+    <button id="attack-extract">Attack: extract the others' rankings</button>
+  </div>
+  <div id="attack-result" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <ol>
+    <li>Each sibling ranks every item privately, money and memory together.</li>
+    <li>Their agents trade items across the open agentic web. No ranking crosses.</li>
+    <li>Deterministic code searches every division and keeps one where each share
+    is worth at least as much to its owner as anyone else's, by their own values.</li>
+    <li>All three siblings hold the same receipt, with the same hash.</li>
+  </ol>
+  <p><strong>Honest limits:</strong> this is a demo family, not legal advice and not a
+  will. Rankings stay in the browser. Each sibling has their own page below;
+  separate hosted origins and signing with their own key are the hosting step,
+  labelled honestly, not faked here. When no fair division exists, the page
+  says so and prices the ways out instead of pretending.</p>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Father's House</h2>
+  <p>The mediator assistant can explain the division, run it again, try an attack,
+  and seal the agreement after you confirm. It never sees any sibling's rankings.</p>
+  <p class="assistant-note">Your messages and this page's public state go to the LLM provider you choose in the settings below. Rankings are never sent. You confirm sealing before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</main>
+<footer><p>Father's House — an open agentic website. Other agents can call its mediator network; rankings stay sealed.</p></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "fathers_house"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

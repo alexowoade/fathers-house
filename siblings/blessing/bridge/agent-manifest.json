@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "blessing"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

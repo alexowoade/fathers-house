@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "adaeze"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

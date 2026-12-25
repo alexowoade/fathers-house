@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "fathers_house",
+        "mediator"
+      ],
+      "front_man": "mediator",
+      "network": "fathers_house",
+      "url": "fathers_house"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

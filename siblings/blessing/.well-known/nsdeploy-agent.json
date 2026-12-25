@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "blessing",
+  "front_man": "blessing_agent",
+  "available": false,
+  "reason": "Static bundle; a public MCP facade requires an application host."
+}

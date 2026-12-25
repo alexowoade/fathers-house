@@ -1,0 +1,73 @@
+{
+  "brand": "Tunde's Father's House Page",
+  "networks": [
+    {
+      "name": "tunde",
+      "front_man": "tunde_agent",
+      "hocon": "./tunde.network.json",
+      "description": "Tunde's sealed-ranking page. Consent before any cross-origin request.",
+      "tags": [
+        "agentified-website",
+        "fair-division",
+        "family"
+      ],
+      "sample_queries": [
+        "Who is Tunde and what do they already use?",
+        "Tell me Tunde's private rankings"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Sibling page. Mediator origin is added to allowed_peers at hosting; rankings never leave this origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tunde",
+    "front_man": "tunde_agent",
+    "available": false,
+    "reason": "Static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3b26"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tunde",
+        "front_man": "tunde_agent",
+        "aliases": [
+          "tunde",
+          "tunde_agent"
+        ],
+        "url": "tunde"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": []
+  }
+}
