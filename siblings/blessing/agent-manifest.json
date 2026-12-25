@@ -22,11 +22,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://alexowoade.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Sibling page. Mediator origin is added to allowed_peers at hosting; rankings never leave this origin."
+    "note": "Blessing's page allows the mediator origin https://alexowoade.github.io; cross-origin requests need visitor consent and rankings never leave this origin."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

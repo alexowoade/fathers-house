@@ -3,10 +3,10 @@
 Father left no will. Three siblings. One father's properties. No family war.
 
 Adaeze, Tunde and Blessing divide their father's **properties** — house,
-land, car and shop — and the **family items**: his tools, the land papers
+land, car and shop — and the **family items**: his farm tools, the land papers
 and the photo albums (keepsakes, never called properties). What each sibling
 already uses counts: Adaeze lives in the house, Tunde farms the land,
-Blessing trades from the shop. Each privately ranks everything by money +
+Blessing trades from the shop and uses the car for shop deliveries. Each privately ranks everything by money +
 memory value; rankings stay sealed in the browser and are never shown to
 other siblings or sent to the model. Agents negotiate swaps, deterministic
 code checks the division is envy-free by each sibling's own values,
@@ -37,13 +37,20 @@ not legal advice, not a will.
 5. **Provenance timeline** — ordered hash-chained log of consents, offers,
    checks, blocked attacks and the seal. Tampering breaks the chain;
    `verifyTimeline` catches it.
-6. **Sibling pages** — `siblings/adaeze/`, `siblings/tunde/`,
-   `siblings/blessing/`, each with its own page, manifest and built network
-   JSON (`adaeze.network.json` etc., build check OK, bridge shares no
-   actions). Rankings stay on that page. **Hosting step, honestly pending:**
-   host each folder on its own origin (copy the mediator's `runtime/`
-   folder in), add the mediator origin to `allowed_peers`, and only then do
-   live cross-origin consent calls happen. Nothing here fakes that call.
+6. **Sibling origins** — `siblings/adaeze/`, `siblings/tunde/`,
+   `siblings/blessing/` are each a standalone origin root: own page,
+   `style.css`, `site.js` assistant mount, copied `runtime/`, manifest,
+   built network JSON, bridge (shares no actions) and `.well-known/`.
+   Rankings stay on that page. Planned live origins (Cloudflare Pages):
+   https://fathers-adaeze.pages.dev , https://fathers-tunde.pages.dev ,
+   https://fathers-blessing.pages.dev . The mediator
+   (https://alexowoade.github.io/fathers-house/) lists the three sibling
+   network URLs as partner tools with `link_labels`, lists their origins in
+   `allowed_peers`, and asks only after the visitor agrees on a consent
+   card; only request text crosses. Each sibling manifest allows the
+   mediator origin https://alexowoade.github.io . **Deploy step, honestly
+   pending:** until the three Pages projects are deployed, no live
+   cross-origin call is claimed.
 7. **Reusable arbiter** — `division.js` is a dependency-free ES module any
    agentic site can embed (below).
 
@@ -81,7 +88,7 @@ cd ~/workspace/fathers-house
 node ~/workspace/agentic-web/skills/agentify-website/scripts/build_network.mjs fathers_house.hocon --manifest agent-manifest.json
 node ~/workspace/agentic-web/skills/agentify-website/scripts/build_network.mjs fathers_house.hocon --manifest agent-manifest.json --check
 for s in adaeze tunde blessing; do
-  node ~/workspace/agentic-web/skills/agentify-website/scripts/build_network.mjs siblings/$s/$s.hocon --manifest siblings/$s/agent-manifest.json --runtime runtime --check
+  (cd siblings/$s && node ~/workspace/agentic-web/skills/agentify-website/scripts/build_network.mjs $s.hocon --manifest agent-manifest.json --check)
 done
 node --test "tests/*.test.mjs"
 node ~/workspace/agentic-web/conformance/check_site.mjs https://YOUR-SITE.example/
@@ -96,7 +103,9 @@ Actions: `get_state` (read, no rankings), `run_division` (write),
 `try_attack` (write, returns blocked), `seal_agreement` (irreversible,
 confirmation dialog, refused unless envy-free).
 
-Network URL once hosted: `https://YOUR-SITE.example/fathers_house`
+Network URL: `https://alexowoade.github.io/fathers-house/fathers_house`
+Sibling network URLs once deployed: `https://fathers-adaeze.pages.dev/adaeze`,
+`https://fathers-tunde.pages.dev/tunde`, `https://fathers-blessing.pages.dev/blessing`
 
 ## Hosting
 
@@ -104,18 +113,33 @@ Any static HTTPS host. Serve `agent-manifest.json`, `fathers_house.network.json`
 `agent-mcp.json`, `.well-known/*` and `bridge/*` with
 `Access-Control-Allow-Origin: *` so other agent sites can call the network.
 Keep third-party scripts off the page: the visitor's key lives in their browser.
-Host the three `siblings/*/` folders on separate origins for live
-cross-origin consent calls (see depth pack item 6).
+Sibling origins on Cloudflare Pages, one project each, connected to the
+same GitHub repo `alexowoade/fathers-house`, branch `main`, **no build
+command**, output directory = root directory:
+
+| Project | Root directory | Live URL |
+|---|---|---|
+| `fathers-adaeze` | `siblings/adaeze` | https://fathers-adaeze.pages.dev |
+| `fathers-tunde` | `siblings/tunde` | https://fathers-tunde.pages.dev |
+| `fathers-blessing` | `siblings/blessing` | https://fathers-blessing.pages.dev |
+
+Mediator stays on GitHub Pages: https://alexowoade.github.io/fathers-house/
+After deploy, run the conformance check on each sibling URL and one live
+consent-card call from the mediator chat.
 
 ## Gates
 
-Done: idea locked, v1 + depth pack built, tests passing, registered solo
-on Devpost (25 Dec 2026), page checked on Alex's PC.
+Done: idea locked, v1 + depth pack built, tests 17/17, registered solo
+on Devpost (25 Dec 2026), page checked on Alex's PC, GitHub repo
+alexowoade/fathers-house pushed, mediator live on GitHub Pages,
+conformance PASS on the mediator URL, sibling folders standalone
+origin roots wired as partner networks.
 
 Still to do:
 
-- GitHub repo + live HTTPS hosting (mediator + three sibling origins).
-- Conformance check PASS on the hosted URL; Otari credit check.
+- Deploy the three sibling Cloudflare Pages projects (above), then
+  conformance + live consent-card check per sibling.
+- Otari credit check / real-model request.
 - Devpost draft with GitHub + live links, screenshots.
 - Video under 2 minutes with Alex explaining on camera.
 - Submit 10 Jan 2027, then freeze.

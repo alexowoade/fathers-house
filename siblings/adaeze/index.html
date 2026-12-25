@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adaeze's page — Father's House</title>
 <meta name="description" content="Adaeze's own agentic page for dividing father's properties and family items. Rankings stay here.">
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
@@ -13,7 +13,7 @@
   <h1>Adaeze's page</h1>
   <p class="lede">My rankings stay here. Nobody sees them.</p>
   <p>I am Adaeze, the eldest sibling, who lives in father's house. Father left no will. We divide his properties
-  — house, land, car and shop — and the family items: his tools, the land
+  — house, land, car and shop — and the family items: his farm tools, the land
   papers and the photo albums. What I already use, the house, counts in my
   private values.</p>
 </header>
@@ -25,14 +25,27 @@
     <li>The mediator page asks my agent across origins. I see a consent card before anything is sent, and only the request text crosses, never my rankings.</li>
     <li>Deterministic code checks the division is envy-free by my own sealed values. I hold the same receipt hash as my siblings.</li>
   </ol>
-  <p><strong>Honest status:</strong> this page is ready to host on its own
-  origin. Until it is hosted separately, it is linked from the mediator page
-  and no live cross-origin call is claimed. My agent network file is
-  <a href="adaeze.network.json">adaeze.network.json</a> and my manifest is
-  <a href="agent-manifest.json">agent-manifest.json</a>.</p>
-  <p><a href="../../">Back to the mediator page</a></p>
+  <p><strong>Honest status:</strong> this page is a standalone origin root and goes live at <a href="https://fathers-adaeze.pages.dev/">https://fathers-adaeze.pages.dev/</a> once deployed. Until that deploy, no live cross-origin call is claimed. My agent network file is <a href="adaeze.network.json">adaeze.network.json</a> and my manifest is <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+  <p><a href="https://alexowoade.github.io/fathers-house/">Back to the mediator page</a></p>
+</section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Adaeze's page</h2>
+  <p>Adaeze's assistant explains this page and refuses to reveal sealed rankings.
+  The mediator page may ask it across origins only after the visitor agrees on a consent card;
+  only the request text crosses.</p>
+  <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Rankings are never sent.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
 </section>
 </main>
+<script type="module" src="site.js"></script>
 <footer><p>Father's House — divide father's properties and family items, no family war.</p></footer>
 </body>
 </html>
