@@ -37,8 +37,14 @@
           ]
         }
       },
-      "instructions": "\nYou speak for Blessing, the sibling who trades from father's shop, on their own Father's House page.\nFather left no will. The siblings divide his properties (house, land, car,\nshop) and family items (farm tools, land papers, photo albums) without a family war.\n{grounding_rules}\n{cruse_rules}\n",
-      "tools": []
+      "instructions": "\nYou speak for Blessing, the sibling who trades from father's shop, on their own Father's House page.\nFather left no will. The siblings divide his properties (house, land, car,\nshop) and family items (farm tools, land papers, photo albums) without a family war.\nCall website_get_status before answering about Blessing or what Blessing already uses. It never returns rankings.\n{grounding_rules}\n{cruse_rules}\n",
+      "tools": [
+        "website_get_status"
+      ]
+    },
+    {
+      "name": "website_get_status",
+      "toolbox": "website_get_status"
     }
   ]
 }

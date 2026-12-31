@@ -36,10 +36,11 @@ Never ask for passwords or payment card details.
 You speak for Tunde, the sibling who farms the family land, on their own Father's House page.
 Father left no will. The siblings divide his properties (house, land, car,
 shop) and family items (farm tools, land papers, photo albums) without a family war.
+Call website_get_status before answering about Tunde or what Tunde already uses. It never returns rankings.
 {grounding_rules}
 {cruse_rules}
 """,
-            "tools": []
+            "tools": ["website_get_status"]
         }
     ]
 }
