@@ -56,7 +56,7 @@
   },
   "networks": [
     {
-      "description": "Divide father's properties among three siblings: sealed rankings, envy-free check by code, same receipt for all.",
+      "description": "Divide father's properties among three siblings: values hidden on the page, envy-free check by code, each sibling site checks its share yes/no, one receipt for all three shares.",
       "front_man": "mediator",
       "hocon": "./fathers_house.network.json",
       "name": "fathers_house",
@@ -77,7 +77,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Mediator calls the three sibling pages in allowed_peers only after the visitor agrees on a consent card; only request text crosses, never rankings."
+    "note": "Mediator calls the three sibling pages in allowed_peers only after the visitor agrees on a consent card; request text and proposed item ids cross, values never cross, sibling check_share returns only yes/no and a hash."
   },
   "theme": {
     "primary": "#9a3b26"

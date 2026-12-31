@@ -14,7 +14,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I am the mediator. I can explain the division, run it again, show an attack being blocked, and seal the agreement after you confirm. I never see any sibling's rankings.";
+  static GREETING = "I am the mediator. I can explain the division, run it again, show an attack being checked and blocked, ask a sibling's site to check its share yes or no, and seal the agreement after you confirm. Tool results never give me values.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -24,7 +24,7 @@ export class AssistantMount {
   static DIALOGS = {
     "seal_agreement": {
       title: "Seal this agreement?",
-      sentence: "Every sibling will hold the same receipt for the division below. This demo cannot unseal it.",
+      sentence: "One receipt for all three shares in the division below, sealed by you in this demo. This demo cannot unseal it.",
       confirm: "Seal the agreement",
       decline: "Do not seal yet",
     },

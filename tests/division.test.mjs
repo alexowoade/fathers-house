@@ -165,5 +165,114 @@ test("print agreement structure: one sheet, signatures, honest line", () => {
   assert.ok(css.includes("main #agreement"));
   assert.ok(script.includes("signature"));
   assert.ok(script.includes("not legal advice"));
-  assert.ok(script.includes("Receipt hash, same for every sibling"));
+  assert.ok(script.includes("Receipt hash, one receipt for all three shares"));
+});
+
+import { checkShare as adaezeCheck, checkShareAction as adaezeAction } from "../siblings/adaeze/check-share.js";
+import { checkShare as tundeCheck } from "../siblings/tunde/check-share.js";
+import { checkShare as blessingCheck } from "../siblings/blessing/check-share.js";
+
+test("audit fix 1: receipt and attack results carry yes/no only, no worth numbers", () => {
+  const d = findDivision();
+  const receipt = makeReceipt(SIBLINGS, d);
+  const text = JSON.stringify(receipt);
+  for (const leak of ["ownWorth", "maxEnvy", "cashShares", "170", "225", "175"]) {
+    assert.ok(!text.includes(leak), `receipt leaks ${leak}`);
+  }
+  assert.ok(receipt.shares.every((s) => typeof s.enviesNobody === "boolean"));
+  const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
+  for (const leak of ["ownWorth", "maxEnvy", "cashShares", "Worth ${"]) {
+    assert.ok(!script.includes(leak), `script.js public surface leaks ${leak}`);
+  }
+  const h = hardCase();
+  assert.ok(!("report" in h.equalizer), "equalizer must not return worth report");
+  assert.ok(h.sellOptions.every((o) => !("report" in o) && !("maxEnvyAfter" in o)));
+});
+
+test("audit fix 2: grab is really checked, extract lists public fields", () => {
+  const grab = tryAttack("grab", "tunde");
+  assert.equal(grab.blocked, true);
+  assert.equal(grab.checked, true);
+  assert.equal(grab.enviesNobody.Adaeze, false);
+  assert.equal(grab.enviesNobody.Blessing, false);
+  assert.ok(grab.reason.includes("Code tested the grab and refused it"));
+  assert.ok(grab.reason.includes("Adaeze and Blessing would envy"));
+  const extract = tryAttack("extract", "tunde");
+  assert.equal(extract.blocked, true);
+  assert.ok(extract.publicStateFields.includes("envies nobody: yes or no"));
+  assert.ok(extract.reason.includes("open source"));
+});
+
+test("audit fix 2: fair text follows envyFree, impossible only when truly none", () => {
+  const h = hardCase();
+  assert.ok(h.division.rounds.at(-1).text.includes("NOT envy-free"));
+  const d = findDivision();
+  assert.ok(d.rounds.at(-1).text.includes("envies nobody"));
+  // Equal-per-head: impossible must match a brute-force envy check.
+  let seed = 7;
+  const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let trial = 0; trial < 60; trial++) {
+    const sibs = SIBLINGS.map((s) => ({ ...s, values: Object.fromEntries(
+      ITEMS.map((i) => [i.id, Math.floor(rand() * 101)])) }));
+    const eq = findDivision(sibs, ITEMS, { constraint: { type: "equal-per-head" } });
+    let anyFree = false;
+    for (let n = 0; n < 3 ** ITEMS.length && !anyFree; n++) {
+      const alloc = { adaeze: [], tunde: [], blessing: [] };
+      let x = n;
+      for (const item of ITEMS) { alloc[sibs[x % 3].id].push(item.id); x = Math.floor(x / 3); }
+      if (Object.values(alloc).some((v) => v.length === 0)) continue;
+      if (envyReport(sibs, alloc).every((r) => r.envyFree)) anyFree = true;
+    }
+    assert.equal(eq.impossible, !anyFree, `trial ${trial}`);
+    if (anyFree) assert.equal(eq.envyFree, true, `trial ${trial} envy-first`);
+  }
+});
+
+test("audit fix 4: hero Run and Attack, no auto-run, seal refusal near button", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
+  assert.ok(html.includes('id="run-hero"') && html.includes('id="attack-hero"'));
+  assert.ok(html.includes("proof-line") && html.includes("limit-line"));
+  assert.ok(html.indexOf('id="attack-heading"') < html.indexOf('id="builder-heading"'),
+    "attack section comes before builder");
+  assert.ok(html.includes("<details>"), "builder collapsed");
+  assert.ok(!script.includes("renderBuilder();\n  page.runDivision();"), "no auto-run on load");
+  assert.ok(script.includes('el("seal-result")'), "seal refusal beside seal button");
+});
+
+test("audit fix 5: sibling check_share returns yes/no and hash only", () => {
+  const alloc = { adaeze: ["house", "albums"], tunde: ["land", "tools", "papers"], blessing: ["car", "shop"] };
+  for (const check of [adaezeCheck, tundeCheck, blessingCheck]) {
+    const r = check(alloc);
+    assert.equal(r.answer, "yes");
+    assert.equal(r.enviesNobody, true);
+    assert.deepEqual(Object.keys(r).sort(), ["allocationHash", "answer", "enviesNobody", "sibling"]);
+    assert.ok(!JSON.stringify(r).match(/170|225|175|ownWorth|maxEnvy/));
+  }
+  const grab = { adaeze: [], tunde: ITEMS.map((i) => i.id), blessing: [] };
+  assert.equal(adaezeCheck(grab).answer, "no");
+  assert.equal(blessingCheck(grab).answer, "no");
+  assert.equal(adaezeCheck({ adaeze: ["house"] }).answer, "no", "incomplete allocation refused");
+  assert.equal(adaezeAction.availability, "bridge");
+  assert.deepEqual(adaezeAction.callerOrigins, ["https://alexowoade.github.io"]);
+  for (const s of ["adaeze", "tunde", "blessing"]) {
+    const bridge = JSON.parse(readFileSync(new URL(`../siblings/${s}/bridge/agent-manifest.json`, import.meta.url), "utf8"));
+    assert.equal(bridge.actions.module, "./bridge-actions.js", `${s} bridge shares actions`);
+    const manifest = JSON.parse(readFileSync(new URL(`../siblings/${s}/agent-manifest.json`, import.meta.url), "utf8"));
+    assert.ok(manifest.actions.agentTools.includes("check_share"), `${s} agent tool`);
+  }
+});
+
+test("audit fix 3: claims parity, no stale wording, LICENSE present", () => {
+  const files = ["../README.md", "../index.html",
+    "../siblings/adaeze/index.html", "../siblings/tunde/index.html", "../siblings/blessing/index.html"];
+  for (const f of files) {
+    const text = readFileSync(new URL(f, import.meta.url), "utf8");
+    for (const stale of ["Depth pack", "Planned live", "going live", "sealed by consent of every sibling",
+      "Every sibling holds the same receipt", "Tampering breaks", "~/workspace", "4d8c8b4ba79fd929"]) {
+      assert.ok(!text.includes(stale), `${f} still says: ${stale}`);
+    }
+  }
+  const license = readFileSync(new URL("../LICENSE", import.meta.url), "utf8");
+  assert.ok(license.includes("MIT License"));
 });

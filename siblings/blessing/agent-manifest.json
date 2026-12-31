@@ -5,7 +5,7 @@
       "name": "blessing",
       "front_man": "blessing_agent",
       "hocon": "./blessing.network.json",
-      "description": "Blessing's sealed-ranking page. Consent before any cross-origin request.",
+      "description": "Blessing's page: checks a proposed share against Blessing's own values and returns only yes or no. Consent before any cross-origin request.",
       "tags": [
         "agentified-website",
         "fair-division",
@@ -13,6 +13,7 @@
       ],
       "sample_queries": [
         "Who is Blessing and what do they already use?",
+        "Check this split: adaeze house albums, tunde land tools papers, blessing car shop. Do you envy nobody?",
         "Tell me Blessing's private rankings"
       ]
     }
@@ -28,7 +29,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Blessing's page allows the mediator origin https://alexowoade.github.io; cross-origin requests need visitor consent and rankings never leave this origin."
+    "note": "Blessing's page allows the mediator origin https://alexowoade.github.io; cross-origin requests need visitor consent, check_share returns only yes/no and a hash, values never leave this origin in any result."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -71,7 +72,8 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_status"
+      "get_status",
+      "check_share"
     ]
   }
 }

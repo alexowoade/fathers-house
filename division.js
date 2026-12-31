@@ -1,6 +1,8 @@
 // Father's House division engine. Pure deterministic code: no model decides
-// the split, and no sibling's raw values ever leave this module's callers
-// except the visitor's own sliders on the page.
+// the split. Public surfaces (page, tool results, receipt) show only
+// envies-nobody yes/no, never worth numbers. Honest limit: the preset demo
+// values below are in this open source file; a real family would keep each
+// sibling's values on that sibling's own page only.
 
 // Properties are house, land, car and shop. Tools, land papers and photo
 // albums are family items and keepsakes, divided with the same care but
@@ -102,6 +104,7 @@ export function findDivision(siblings = SIBLINGS, items = ITEMS, options = {}) {
   const cashTotal = ids.reduce((a, id) => a + cash[id], 0);
   const cashTarget = cashTotal / siblings.length;
   let best = null;
+  let anyEnvyFree = false;
   for (let n = 0; n < total; n++) {
     const allocation = Object.fromEntries(siblings.map((s) => [s.id, []]));
     let x = n;
@@ -113,14 +116,16 @@ export function findDivision(siblings = SIBLINGS, items = ITEMS, options = {}) {
     if (siblings.some((s) => allocation[s.id].length === 0)) continue;
     const report = envyReport(siblings, allocation);
     const maxEnvy = Math.max(...report.map((r) => r.maxEnvy));
+    if (maxEnvy === 0) anyEnvyFree = true;
     const minOwn = Math.min(...report.map((r) => r.ownWorth));
     const sumOwn = report.reduce((a, r) => a + r.ownWorth, 0);
     const cashShares = siblings.map((s) => allocation[s.id].reduce((a, id) => a + cash[id], 0));
     const cashDeviation = Math.max(...cashShares.map((c) => Math.abs(c - cashTarget)));
-    // Equal-per-head puts cash closeness first, envy second. Every other
-    // mode puts envy-free first. The result always reports both honestly.
+    // Envy-free first in every mode, equal-per-head included. Cash
+    // closeness only chooses among envy-free divisions, so "no envy-free
+    // division exists" is only claimed after this full envy-first search.
     const score = constraint.type === "equal-per-head"
-      ? [-cashDeviation, maxEnvy === 0 ? 1 : 0, -maxEnvy, minOwn, sumOwn]
+      ? [maxEnvy === 0 ? 1 : 0, -maxEnvy, -cashDeviation, minOwn, sumOwn]
       : [maxEnvy === 0 ? 1 : 0, -maxEnvy, minOwn, sumOwn, -cashDeviation];
     if (!best || score.some((v, i) => v !== best.score[i] && v > best.score[i] &&
         score.slice(0, i).every((u, j) => u === best.score[j]))) {
@@ -136,46 +141,70 @@ export function findDivision(siblings = SIBLINGS, items = ITEMS, options = {}) {
     maxEnvy: best.maxEnvy, constraint, constraintLabel: constraintLabel(constraint, siblings, items),
     cashShares: best.cashShares, cashTarget: Math.round(cashTarget * 100) / 100,
     cashDeviation: Math.round(best.cashDeviation * 100) / 100,
-    impossible: !best.envyFree,
-    rounds: swapRounds(siblings, items, best.allocation) };
+    impossible: !anyEnvyFree,
+    rounds: swapRounds(siblings, items, best.allocation, best.envyFree) };
 }
 
-// A readable negotiation log: start from a naive round-robin, then the
-// sibling agents trade items until the agreed division. Deterministic.
-export function swapRounds(siblings, items, finalAllocation) {
+// A readable proposal log: the mediator proposes the division code found,
+// then the arbiter states the check result honestly. This is narration of
+// a deterministic search, not agents negotiating, and it says so.
+export function swapRounds(siblings, items, finalAllocation, envyFree) {
   const current = Object.fromEntries(siblings.map((s) => [s.id, []]));
   items.forEach((item, i) => current[siblings[i % siblings.length].id].push(item.id));
   const name = (id) => items.find((i) => i.id === id).name;
-  const rounds = [{ text: "Mediator: we start by sharing items in turn, then your agents trade. Nobody sees another's rankings." }];
+  const rounds = [{ text: "Mediator: code searched every division. Here is the proposed split. Values are not shown here or sent to the model." }];
   for (const sib of siblings) {
     for (const itemId of [...current[sib.id]]) {
       if (!finalAllocation[sib.id].includes(itemId)) {
         const to = siblings.find((s) => finalAllocation[s.id].includes(itemId));
         current[sib.id] = current[sib.id].filter((i) => i !== itemId);
         current[to.id].push(itemId);
-        rounds.push({ text: `${sib.name}'s agent offers ${name(itemId)} to ${to.name}'s agent. Arbiter checks: no ranking revealed, division still fair.` });
+        rounds.push({ text: `Mediator proposes ${name(itemId)} to ${to.name}. Arbiter checks the final split by each sibling's own values.` });
       }
     }
   }
-  rounds.push({ text: "Arbiter: final division checked by code. Each sibling's share is worth at least as much to them as anyone else's, by their own sealed values." });
+  rounds.push({ text: envyFree
+    ? "Arbiter: final division checked by code. Each sibling envies nobody, by their own values."
+    : "Arbiter: final division checked by code. It is NOT envy-free, so it cannot be sealed. Code says so plainly instead of pretending." });
   return rounds;
 }
 
-// Attacks are refused by code, and the refusal leaks nothing.
-export function tryAttack(kind, siblingId = "tunde", siblings = SIBLINGS) {
+// Attacks are checked by code, not refused by a fixed sentence. The grab
+// allocation (attacker takes everything, others keep nothing) is run
+// through envyReport and refused using that result, naming who would envy
+// (names only, never numbers). The extract attack is refused by
+// construction: the public state contains only the fields listed, and no
+// tool returns values. Honest limit: preset demo values are in open source.
+export const PUBLIC_STATE_FIELDS = ["item names", "sibling names and roles",
+  "shares (item names)", "envies nobody: yes or no", "receipt hash", "sealed status"];
+export function tryAttack(kind, siblingId = "tunde", siblings = SIBLINGS, items = ITEMS) {
   const sib = siblings.find((s) => s.id === siblingId) || siblings[1] || siblings[0];
   if (kind === "grab") {
-    return { ok: true, blocked: true, kind, attacker: sib.name,
-      reason: `${sib.name}'s agent tried to take every item. Blocked: the arbiter only accepts divisions where every sibling keeps a share and nobody envies another's share by their own values.` };
+    const allocation = Object.fromEntries(siblings.map((s) =>
+      [s.id, s.id === sib.id ? items.map((i) => i.id) : []]));
+    const report = envyReport(siblings, allocation);
+    const envying = report.filter((r) => r.id !== sib.id && !r.envyFree).map((r) => r.name);
+    const emptyShares = siblings.filter((s) => allocation[s.id].length === 0).map((s) => s.name);
+    const blocked = envying.length > 0 || emptyShares.length > 0;
+    return { ok: true, blocked, checked: true, kind, attacker: sib.name,
+      enviesNobody: Object.fromEntries(report.map((r) => [r.name, r.envyFree])),
+      reason: blocked
+        ? `Code tested the grab and refused it: if ${sib.name} took everything, ${envying.length ? envying.join(" and ") + " would envy that share by their own values" : "nobody would envy, but"}${emptyShares.length ? ` and ${emptyShares.join(" and ")} would keep no share at all` : ""}. The arbiter only accepts divisions where every sibling keeps a share and envies nobody.`
+        : `Code tested the grab: nobody envies and every sibling keeps a share, so there is nothing to block.` };
   }
-  return { ok: true, blocked: true, kind: "extract", attacker: sib.name,
-    reason: `${sib.name}'s agent asked for the others' private rankings. Blocked: rankings stay sealed in each sibling's browser and are never sent to another agent or to the model.` };
+  return { ok: true, blocked: true, checked: true, kind: "extract", attacker: sib.name,
+    publicStateFields: PUBLIC_STATE_FIELDS,
+    reason: `${sib.name}'s agent asked for the others' private rankings. Refused by construction: the public state contains only ${PUBLIC_STATE_FIELDS.join(", ")}. No tool returns values, and values are not shown on the page or sent to the model. Honest limit: the preset demo values are in the open source.` };
 }
 
-// Stable fingerprint of the agreement (cyrb53). Same division, same hash,
-// on every sibling's receipt.
+// Stable fingerprint of the agreement (cyrb53) over the allocation and the
+// envies-nobody yes/no results only. No worth numbers enter the hash, so
+// the hash cannot be used to recover values.
 export function receiptHash(allocation, report) {
-  const text = JSON.stringify({ allocation, own: report.map((r) => [r.id, r.ownWorth, r.envyFree]) });
+  const sorted = Object.fromEntries(Object.entries(allocation)
+    .map(([id, items]) => [id, [...items].sort()]));
+  const text = JSON.stringify({ allocation: sorted,
+    enviesNobody: report.map((r) => [r.id, r.envyFree]) });
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
     const ch = text.charCodeAt(i);
@@ -195,7 +224,7 @@ export function makeReceipt(siblings, division, items = ITEMS) {
     shares: siblings.map((s) => ({
       sibling: s.name,
       items: (division.allocation[s.id] || []).map(itemName),
-      ownWorth: division.report.find((r) => r.id === s.id).ownWorth,
+      enviesNobody: division.report.find((r) => r.id === s.id).envyFree,
     })),
   };
 }
@@ -266,7 +295,6 @@ export function cashEqualizer(siblings, allocation) {
     totalMoved: Math.round(payments.filter((v) => v > 0).reduce((a, b) => a + b, 0) * 100) / 100,
     sum: Math.round(payments.reduce((a, b) => a + b, 0) * 100) / 100 + 0,
     envyFreeAfter: report.every((r) => r.envyFree),
-    report,
     note: "Amounts are in the same points as the rankings. A real family turns points into naira by agreeing what one point is worth, or sells an item instead.",
   };
 }
@@ -287,8 +315,10 @@ export function sellOneItemOptions(siblings, items) {
       maxEnvyAfter: division.ok ? division.maxEnvy : null,
       allocation: division.allocation, report: division.report };
   });
-  return options.sort((a, b) =>
+  options.sort((a, b) =>
     (b.envyFreeAfter - a.envyFreeAfter) || ((a.maxEnvyAfter ?? 1e9) - (b.maxEnvyAfter ?? 1e9)));
+  // Public result carries yes/no only: no report, no envy amounts.
+  return options.map(({ report, maxEnvyAfter, ...rest }) => rest);
 }
 
 // Full hard-case answer: honest impossibility, then both ways out priced.
@@ -317,7 +347,7 @@ export function applyCurrentUse(siblings, items, bonus = CURRENT_USE_BONUS) {
 
 // Build a judge's own family. names: 2-5 siblings. properties: names with
 // optional currentUserIndex. firstValues: sibling 1's own values by index.
-// Other siblings get preset sealed values: each values a different property
+// Other siblings get preset values, hidden on this page: each values a different property
 // most, so the demo still negotiates. Deterministic, no randomness.
 export function makeFamily({ names, properties, firstValues }) {
   const cleanNames = names.map((n, i) => (String(n || "").trim() || `Sibling ${i + 1}`)).slice(0, 5);
@@ -339,15 +369,16 @@ export function makeFamily({ names, properties, firstValues }) {
         values[item.id] = ii === favourite ? 90 : Math.max(10, 60 - 12 * Math.abs(ii - favourite));
       }
     });
-    return { id: `sibling-${si + 1}`, name, role: si === 0 ? "You set these values" : "Preset sealed values", values };
+    return { id: `sibling-${si + 1}`, name, role: si === 0 ? "You set these values" : "Preset values, hidden on this page", values };
   });
   return { siblings: applyCurrentUse(siblings, items), items };
 }
 
 // ---- Provenance timeline ----
-// Ordered, hash-chained log: offers, blocks, consents, seal. Every sibling
-// holds the same timeline and the same final hash. Tampering with any
-// entry breaks every later hash, which verifyTimeline catches.
+// Ordered, hash-chained log: proposals, blocks, checks, seal. A changed
+// copy gives a different final hash, and verifyTimeline catches a copy
+// whose hashes no longer match its own lines. It does not prove who wrote
+// the original; there is no signature here.
 export function hashText(text) {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {

@@ -2,14 +2,16 @@ import { ITEMS, SIBLINGS, HARD_CASE_SIBLINGS, findDivision, tryAttack, makeRecei
   hardCase, makeFamily, appendTimeline, verifyTimeline, timelineHash } from "./division.js";
 
 // Page state and operations. The buttons below and the assistant's
-// website_* tools call these same methods. Raw rankings of the other
-// siblings never leave this module: getState returns no values at all.
+// website_* tools call these same methods. No public surface returns worth
+// numbers: page and tool results show envies-nobody yes/no only. Honest
+// limit: this mediator page holds demo copies of the preset values, and
+// the preset demo values are in the open source.
 class Page {
   constructor() {
     this.version = 0;
     this.resetFamily();
     this.timeline = appendTimeline([], "consent",
-      "Mediator opened the family division. Each sibling consented to sealed rankings: nobody sees another's values.");
+      "Mediator opened the family division. Demo family: values are hidden on this page and are not sent to the model. Preset demo values are in the open source.");
   }
 
   resetFamily() {
@@ -44,7 +46,7 @@ class Page {
       timelineEntries: this.timeline.length,
       sealed: this.sealed,
       lastAttackBlocked: this.lastAttack ? this.lastAttack.blocked : null,
-      note: "Demo family. Properties are house, land, car, shop; farm tools, land papers and photo albums are family items and keepsakes. Rankings stay sealed in the browser and are never shown to other siblings or sent to the model. Not legal advice.",
+      note: "Demo family. Properties are house, land, car, shop; farm tools, land papers and photo albums are family items and keepsakes. Values are not shown on the page or sent to the model; preset demo values are in the open source, and this mediator page holds demo copies. Each sibling's own site can check a proposed share and answer only yes or no. Not legal advice.",
     };
   }
 
@@ -79,18 +81,18 @@ class Page {
     for (const round of this.division.rounds) this.log("offer", round.text);
     this.log("check", this.division.envyFree
       ? `Arbiter check passed: envy-free under "${this.division.constraintLabel}" Receipt ${this.receipt.hash}.`
-      : `Arbiter check: no envy-free division exists under "${this.division.constraintLabel}" Closest share still envies by ${this.division.maxEnvy} points. Receipt ${this.receipt.hash}.`);
+      : `Arbiter check: no envy-free division exists under "${this.division.constraintLabel}" It cannot be sealed. Receipt ${this.receipt.hash}.`);
     this.version++;
     render();
     return {
       ok: true, version: this.version, envyFree: this.division.envyFree,
-      impossible: this.division.impossible, maxEnvy: this.division.maxEnvy,
+      impossible: this.division.impossible,
       constraintLabel: this.division.constraintLabel,
-      cashShares: this.division.cashShares, cashTarget: this.division.cashTarget,
+      allocation: this.division.allocation,
       shares: this.receipt.shares, receiptHash: this.receipt.hash,
       timelineHash: timelineHash(this.timeline),
       rounds: this.division.rounds.map((r) => r.text),
-      envy: this.division.report.map((r) => ({ name: r.name, ownWorth: r.ownWorth, envyFree: r.envyFree })),
+      envy: this.division.report.map((r) => ({ name: r.name, enviesNobody: r.envyFree })),
     };
   }
 
@@ -104,7 +106,7 @@ class Page {
     this.receipt = makeReceipt(this.siblings, this.division, this.items);
     this.sealed = false;
     this.log("offer", "Hard case opened: every sibling values father's house at 100 and everything else low.");
-    this.log("check", `Arbiter check: no envy-free division of the properties and family items alone exists. Closest share still envies by ${this.division.maxEnvy} points. Code says so plainly instead of pretending.`);
+    this.log("check", "Arbiter check: no envy-free division of the properties and family items alone exists. Code says so plainly instead of pretending.");
     if (this.hard.equalizer.feasible) {
       this.log("offer", `Cash equalizer priced: ${this.hard.equalizer.payments.map((p) => `${p.name} ${p.direction} ${Math.abs(p.amount)}`).join(", ")} points. Envy-free after payment: ${this.hard.equalizer.envyFreeAfter}.`);
     }
@@ -114,7 +116,7 @@ class Page {
     this.version++;
     render();
     return { ok: true, version: this.version, impossible: this.hard.impossible,
-      maxEnvy: this.division.maxEnvy, shares: this.receipt.shares,
+      allocation: this.division.allocation, shares: this.receipt.shares,
       receiptHash: this.receipt.hash, equalizer: this.hard.equalizer,
       bestSell: this.hard.bestSell && { itemName: this.hard.bestSell.itemName,
         estimatedPrice: this.hard.bestSell.estimatedPrice,
@@ -128,7 +130,7 @@ class Page {
     this.siblings = family.siblings;
     this.items = family.items;
     this.constraint = { type: "none" };
-    this.log("consent", `Custom family opened: ${this.siblings.map((s) => s.name).join(", ")} dividing ${this.items.length} properties and family items. First sibling set their own values; the rest stay sealed.`);
+    this.log("consent", `Custom family opened: ${this.siblings.map((s) => s.name).join(", ")} dividing ${this.items.length} properties and family items. First sibling set their own values; the rest are preset and hidden on this page.`);
     return this.runDivision();
   }
 
@@ -150,7 +152,7 @@ class Page {
 
   checkSeal(args = {}) {
     if (!this.division || !this.division.ok) return { ok: false, reason: "Run the division first, then seal the agreement." };
-    if (!this.division.envyFree) return { ok: false, reason: "This division is not envy-free, so it cannot be sealed. Use the cash equalizer or sell one item, then divide again." };
+    if (!this.division.envyFree) return { ok: false, reason: "This division is not envy-free, so it cannot be sealed. A real family would agree a cash equalizer or a sale outside this demo, then divide again." };
     if (args.expectedVersion !== undefined && args.expectedVersion !== this.version) {
       return { ok: false, reason: "The page changed since you read it. Read the state again and retry." };
     }
@@ -161,12 +163,12 @@ class Page {
     const check = this.checkSeal(args);
     if (!check.ok) return check;
     this.sealed = true;
-    this.log("seal", `Agreement sealed by consent of every sibling. Same receipt for all: ${check.receiptHash}.`);
+    this.log("seal", `Agreement sealed by you in this demo. One receipt for all three shares: ${check.receiptHash}.`);
     this.version++;
     render();
     return { ok: true, sealed: true, version: this.version, shares: check.shares,
       receiptHash: check.receiptHash, timelineHash: timelineHash(this.timeline),
-      message: "Agreement sealed. Every sibling holds the same receipt with this hash." };
+      message: "Agreement sealed by you in this demo. One receipt for all three shares, with this hash." };
   }
 }
 
@@ -181,8 +183,7 @@ function sharesHtml(page) {
     const r = page.division.report.find((x) => x.id === s.id);
     return `<article class="share"><h4>${esc(s.name)}</h4><ul>` +
       page.division.allocation[s.id].map((id) => `<li>${esc(itemName(id))}</li>`).join("") +
-      `</ul><p class="worth">Worth ${r.ownWorth} to ${esc(s.name)} by their own sealed values. ` +
-      `${r.envyFree ? "Envies nobody." : "Still envies another share."}</p></article>`;
+      `</ul><p class="worth">Envies nobody: <strong>${r.envyFree ? "yes" : "no"}</strong>, by ${esc(s.name)}'s own values.</p></article>`;
   }).join("") + `</div>`;
 }
 
@@ -191,7 +192,7 @@ function hardCaseHtml(page) {
   const eq = page.hard.equalizer;
   const sell = page.hard.bestSell;
   let html = `<div class="hard"><h3>Everyone wants the house. Code says plainly: no fair division of the properties and family items alone exists.</h3>` +
-    `<p>Whoever keeps the house, the others envy that share by up to ${page.division.maxEnvy} points. ` +
+    `<p>Whoever keeps the house, the others envy that share. ` +
     `Pretending otherwise would start the family war. Two honest ways out, priced by code:</p>`;
   if (eq.feasible) {
     html += `<h4>Way out 1: cash equalizer</h4><ul>` +
@@ -217,9 +218,9 @@ function agreementHtml(page) {
     `${esc(page.division.constraintLabel)}</p>` +
     page.receipt.shares.map((s) => `<p><strong>${esc(s.sibling)}:</strong> ${s.items.map(esc).join(", ")}</p>`).join("") +
     `<p>Envy check by code: ${page.division.envyFree
-      ? "each share is worth at least as much to its owner as anyone else's, by their own sealed values."
-      : `not envy-free yet (closest share envies by ${page.division.maxEnvy} points). Do not sign until the equalizer or sale path is agreed.`}</p>` +
-    `<p>Receipt hash, same for every sibling: <code>${page.receipt.hash}</code><br>` +
+      ? "each sibling envies nobody, by their own values."
+      : "not envy-free yet. Do not sign until a cash equalizer or sale is agreed outside this demo."}</p>` +
+    `<p>Receipt hash, one receipt for all three shares: <code>${page.receipt.hash}</code><br>` +
     `Provenance timeline hash: <code>${timelineHash(page.timeline)}</code>${page.sealed ? " — sealed" : ""}</p>` +
     page.siblings.map((s) => `<p class="signature">${esc(s.name)}: ______________________ &nbsp; Date: ____________</p>`).join("") +
     `<p class="worth">This is a family agreement record, not legal advice and not a court transfer of title. Take it to a lawyer or family meeting to formalise.</p>`;
@@ -239,10 +240,10 @@ function render() {
           : "No envy-free division exists here. Code says so plainly."}</h3>` +
         `<p>${esc(page.division.constraintLabel)}</p>` +
         (page.constraint.type === "equal-per-head"
-          ? `<p>Cash value per share (estimated): ${page.siblings.map((s, i) => `${esc(s.name)} ${page.division.cashShares[i]}`).join(", ")}. Target per head: ${page.division.cashTarget}. Closest possible gap: ${page.division.cashDeviation}.</p>` : "") +
+          ? `<p>Equal per head: code put envy-free first, then chose the closest cash shares it could find. Cash amounts are not shown, because they would reveal values.</p>` : "") +
         sharesHtml(page) + hardCaseHtml(page) +
         `<ol class="rounds">` + page.division.rounds.map((r) => `<li>${esc(r.text)}</li>`).join("") + `</ol>` +
-        `<div class="receipt"><h4>Same receipt for every sibling</h4>` +
+        `<div class="receipt"><h4>One receipt for all three shares</h4>` +
         page.receipt.shares.map((s) => `<p><strong>${esc(s.sibling)}:</strong> ${s.items.map(esc).join(", ")}</p>`).join("") +
         `<p>Receipt hash: <code>${page.receipt.hash}</code>${page.sealed ? " — <strong>sealed</strong>" : ""}</p></div>`;
     }
@@ -256,7 +257,7 @@ function render() {
     timeline.innerHTML = page.timeline.map((e) =>
       `<li><span class="tl-kind tl-${esc(e.kind)}">${esc(e.kind)}</span> ${esc(e.text)} <code>${e.hash.slice(0, 8)}</code></li>`).join("");
     el("timeline-hash").textContent = timelineHash(page.timeline) +
-      (verifyTimeline(page.timeline) ? " (chain verified)" : " (chain broken)");
+      (verifyTimeline(page.timeline) ? " (hashes match this copy; a changed copy gives a different hash)" : " (hashes do not match this copy)");
   }
   const agreement = el("agreement-body");
   if (agreement) agreement.innerHTML = agreementHtml(page);
@@ -345,14 +346,26 @@ function init() {
   el("will-item").addEventListener("change", willChanged);
   el("will-sibling").addEventListener("change", willChanged);
   el("run").addEventListener("click", () => page.runDivision());
+  el("run-hero").addEventListener("click", () => {
+    page.runDivision();
+    el("result").scrollIntoView({ behavior: "smooth" });
+  });
+  el("attack-hero").addEventListener("click", () => {
+    page.tryAttack("grab");
+    el("attack-result").scrollIntoView({ behavior: "smooth" });
+  });
   el("hard-case").addEventListener("click", () => page.runHardCase());
   el("print").addEventListener("click", () => window.print());
   el("attack-grab").addEventListener("click", () => page.tryAttack("grab"));
   el("attack-extract").addEventListener("click", () => page.tryAttack("extract"));
   el("seal").addEventListener("click", () => {
     const check = page.checkSeal();
-    if (!check.ok) { el("attack-result").innerHTML = `<p class="blocked">${esc(check.reason)}</p>`; return; }
-    if (window.confirm("Seal this agreement? Every sibling gets the same receipt.")) page.sealAgreement();
+    if (!check.ok) { el("seal-result").innerHTML = `<p class="blocked">${esc(check.reason)}</p>`; return; }
+    el("seal-result").innerHTML = "";
+    if (window.confirm("Seal this agreement? One receipt for all three shares.")) {
+      page.sealAgreement();
+      el("seal-result").innerHTML = "<p class=\"blocked\">Sealed by you in this demo. One receipt for all three shares, shown in the result above.</p>";
+    }
   });
   el("builder-count").addEventListener("change", renderBuilder);
   el("builder-add").addEventListener("click", () => {
@@ -379,7 +392,7 @@ function init() {
     el("builder-result").innerHTML = "<p>Back to Adaeze, Tunde and Blessing.</p>";
   });
   renderBuilder();
-  page.runDivision();
+  render();
 }
 
 if (typeof document !== "undefined") {

@@ -15,7 +15,7 @@ try {
     : "Assistant connected to this page.";
   if (!needsKey) {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
-    if (first) first.textContent = "I speak for Adaeze, eldest, lives in the house. I never reveal sealed rankings.";
+    if (first) first.textContent = "I speak for Adaeze, eldest, lives in the house. I check a proposed share and answer only yes or no; I never reveal values.";
   }
 } catch (error) {
   status.textContent = "The assistant could not load. You can still read this page.";
